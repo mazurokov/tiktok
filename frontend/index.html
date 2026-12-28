@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Тест OAuth: TikTok sandbox</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>Тест OAuth: TikTok sandbox</h1>
+  <p class="muted">Неофіційна тестова сторінка. Client secret тут не потрібен, не вводьте його.</p>
+
+  <section id="result" hidden>
+    <h2>Відповідь TikTok</h2>
+    <p id="status" role="status"></p>
+    <pre id="details" class="wrap"></pre>
+    <div id="next" hidden>
+      <h2>Обмін коду на токен</h2>
+      <p>Виконайте в терміналі. Команда запитає client secret. Код одноразовий і швидко спливає.</p>
+      <div class="row">
+        <button id="bash" aria-pressed="true">macOS / Linux</button>
+        <button id="ps" aria-pressed="false">PowerShell</button>
+      </div>
+      <pre id="tokenCmd"></pre>
+      <p><button data-copy="tokenCmd">Скопіювати</button></p>
+      <h2>Перевірка токена</h2>
+      <p>Замініть ACCESS_TOKEN на значення <code>access_token</code> з відповіді.</p>
+      <pre id="userCmd"></pre>
+      <button data-copy="userCmd">Скопіювати</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>1. Redirect URI</h2>
+    <p>Додайте цю адресу в Login Kit вашого sandbox, символ у символ:</p>
+    <pre id="uri" class="wrap"></pre>
+    <p><button data-copy="uri">Скопіювати</button></p>
+    <p id="mode" class="muted"></p>
+  </section>
+
+  <section>
+    <h2>2. Авторизація</h2>
+    <form id="form">
+      <label for="key">Client key із sandbox</label>
+      <input id="key" required autocomplete="off" spellcheck="false">
+      <label for="scope">Scopes через кому</label>
+      <input id="scope" required value="user.info.basic" spellcheck="false">
+      <button class="main" id="go">Увійти через TikTok</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>
