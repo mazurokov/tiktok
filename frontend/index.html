@@ -13,6 +13,35 @@
   <h1>Тест OAuth: TikTok sandbox</h1>
   <p class="muted">Неофіційна тестова сторінка. Client secret тут не потрібен, не вводьте його.</p>
 
+  <section>
+    <h2>Вхід через сервер</h2>
+    <p>Працює, коли запущено бекенд. Термінал для обміну коду не потрібен.</p>
+    <p id="loginStatus" role="status" hidden></p>
+    <div id="profile" class="profile" hidden>
+      <img id="avatar" alt="" width="64" height="64">
+      <strong id="displayName"></strong>
+    </div>
+    <a id="loginLink" class="button" href="/login">Увійти через TikTok</a>
+  </section>
+
+  <section id="draft" hidden>
+    <h2>Фото в чернетки TikTok</h2>
+    <p id="noDraftScope" hidden>Немає дозволу <code>video.upload</code>. Додайте його в порталі та ввійдіть ще раз.</p>
+    <form id="draftForm" hidden>
+      <label for="draftTitle">Заголовок</label>
+      <input id="draftTitle" maxlength="90">
+      <label for="draftText">Опис</label>
+      <textarea id="draftText" rows="4" maxlength="4000"></textarea>
+      <label for="draftPhotos">Посилання на фото, кожне з нового рядка</label>
+      <textarea id="draftPhotos" rows="4" required spellcheck="false" placeholder="https://ваш-сайт.netlify.app/photos/1.jpg"></textarea>
+      <p class="muted">JPEG або WebP до 20 МБ, від 1 до 35 фото. Перше стане обкладинкою. Сайт має бути підтверджений у порталі TikTok.</p>
+      <button class="main" id="draftSend">Надіслати в чернетки</button>
+    </form>
+    <p id="draftStatus" role="status" hidden></p>
+  </section>
+
+  <h2 class="group">Ручна перевірка</h2>
+
   <section id="result" hidden>
     <h2>Відповідь TikTok</h2>
     <p id="status" role="status"></p>
@@ -51,6 +80,8 @@
       <button class="main" id="go">Увійти через TikTok</button>
     </form>
   </section>
+
+  <p class="muted"><a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a></p>
 </main>
 </body>
 </html>

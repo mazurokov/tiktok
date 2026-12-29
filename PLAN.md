@@ -27,7 +27,7 @@
 
 Правила, на яких легко помилитися:
 
-- Запити до `/oauth/` мають тип `application/x-www-form-urlencoded`, не JSON.
+- Запити до `/oauth/` мають тип `application/x-www-form-urlencoded`, не JSON і без `;charset=UTF-8` (`fetch` додає його сам, TikTok відповідає `invalid_request`).
 - `redirect_uri` в обох запитах має точно збігатися із зареєстрованим.
 - Для localhost (розділ Desktop) потрібен PKCE: `code_challenge` = SHA-256 від `code_verifier` у **hex**, не base64url.
 - Для хостингу (розділ Web) redirect URI має бути `https`, без параметрів і `#`.
@@ -45,8 +45,8 @@
 │   ├── src/server.js     запуск
 │   ├── src/app.js        маршрути Express, роздача frontend/
 │   ├── src/config.js     перевірка змінних середовища
-│   ├── src/tiktok.js     запити до TikTok (етап 3)
-│   ├── test/             (етап 6)
+│   ├── src/tiktok.js     запити до TikTok
+│   ├── test/             запуск: npm test
 │   ├── package.json
 │   ├── .env              не комітити
 │   └── .env.example
@@ -70,11 +70,11 @@ PORT=3455
 
 ### 1. Перевірити sandbox наявною сторінкою
 
-- [ ] Створити sandbox, додати Login Kit і scope `user.info.basic`
-- [ ] Додати свій акаунт у Target users
-- [ ] Зареєструвати в розділі Desktop `http://localhost:3455/` та `http://localhost:3455/callback/`
-- [ ] Натиснути Apply changes
-- [ ] Запустити `python3 -m http.server 3455 -d frontend` і пройти вхід
+- [x] Створити sandbox, додати Login Kit і scope `user.info.basic`
+- [x] Додати свій акаунт у Target users
+- [x] Зареєструвати в розділі Desktop `http://localhost:3455/` та `http://localhost:3455/callback/`
+- [x] Натиснути Apply changes
+- [x] Запустити `python3 -m http.server 3455 -d frontend` і пройти вхід
 
 **Готово, коли:** команда зі сторінки повертає `access_token`, а запит профілю повертає `display_name`. Не переходьте далі, доки це не працює: так помилки налаштувань не сплутаються з помилками коду.
 
@@ -88,20 +88,28 @@ PORT=3455
 
 ### 3. Вхід
 
-- [ ] `GET /login`: створити `state` і `code_verifier` через `crypto.randomBytes`, зберегти в сесії, перенаправити на TikTok
-- [ ] `GET /callback/`: обробити `error`, звірити `state`, обміняти код, видалити `state` і `code_verifier` із сесії
-- [ ] Перестворити сесію після входу
-- [ ] Cookie сесії: `httpOnly`, `sameSite=lax`, `secure` на https
+- [x] `GET /login`: створити `state` і `code_verifier` через `crypto.randomBytes`, зберегти в сесії, перенаправити на TikTok
+- [x] `GET /callback/`: обробити `error`, звірити `state`, обміняти код, видалити `state` і `code_verifier` із сесії
+- [x] Перестворити сесію після входу
+- [x] Cookie сесії: `httpOnly`, `sameSite=lax`, `secure` на https
 
 **Готово, коли:** вхід проходить без термінала, а запит із чужим `state` отримує 400.
 
 ### 4. Профіль
 
-- [ ] `GET /api/me`: запит профілю з токеном із сесії
-- [ ] Показати ім'я та аватар на сторінці
-- [ ] Стан «не ввійшли» (401) і стан помилки
+- [x] `GET /api/me`: запит профілю з токеном із сесії
+- [x] Показати ім'я та аватар на сторінці
+- [x] Стан «не ввійшли» (401) і стан помилки
 
 **Готово, коли:** після входу видно профіль, а токен і secret не потрапляють у браузер.
+
+### 4а. Фото в чернетки
+
+- [x] `POST /api/photo-drafts` і `GET /api/photo-drafts/:id`, форма на сторінці
+- [ ] У порталі: Content Posting API, scope `video.upload`, підтвердження сайту з фото (URL properties)
+- [ ] Перевірити зі справжнім TikTok
+
+Фото TikTok приймає лише за публічним https-посиланням з підтвердженого сайту, без перенаправлень. JPEG або WebP, до 20 МБ. Не більше 5 неопублікованих чернеток за добу.
 
 ### 5. Життя токена
 
@@ -143,7 +151,7 @@ PORT=3455
 
 ## Перший запит для асистента в IDE
 
-> Прочитай PLAN.md, frontend/ та backend/. Етап 1 я вже пройшов. Етап 2 готовий. Реалізуй етап 3, не змінюючи правил із розділу «Довідка API». Після кожного етапу запусти перевірку з «Готово, коли» і зупинись.
+> Прочитай PLAN.md, frontend/ та backend/. Етап 1 я вже пройшов. Етапи 1–4 готові. Реалізуй етап 5, не змінюючи правил із розділу «Довідка API». Після кожного етапу запусти перевірку з «Готово, коли» і зупинись.
 
 ## Документація
 

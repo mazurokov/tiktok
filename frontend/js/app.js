@@ -90,6 +90,18 @@ function showCommands(code) {
 }
 
 const q = new URLSearchParams(location.search);
+const loginMessages = {
+  ok: ['ok', 'Вхід виконано, токен збережено на сервері.'],
+  denied: ['bad', 'Ви не дозволили доступ у TikTok.'],
+  error: ['bad', 'Не вдалося ввійти. Подробиці в терміналі сервера.']
+};
+if (Object.hasOwn(loginMessages, q.get('login') ?? '')) {
+  const [className, text] = loginMessages[q.get('login')];
+  $('loginStatus').className = className;
+  $('loginStatus').textContent = text;
+  $('loginStatus').hidden = false;
+  history.replaceState(null, '', redirectUri);
+}
 if (q.has('code') || q.has('error')) {
   $('result').hidden = false;
   $('details').textContent = [...q].map(([k, v]) => k + ': ' + v).join('\n');
@@ -119,3 +131,72 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
   }
   setTimeout(() => { b.textContent = label; }, 1500);
 }));
+
+async function loadProfile() {
+  const res = await fetch('/api/me').catch(() => null);
+  // 401: не ввійшли; 404: сторінку відкрито без бекенду. Лишається кнопка входу
+  if (res?.status === 401 || res?.status === 404) return;
+  const profile = res?.ok ? await res.json().catch(() => null) : null;
+  if (!profile) {
+    $('loginStatus').className = 'bad';
+    $('loginStatus').textContent = 'Не вдалося завантажити профіль. Оновіть сторінку або ввійдіть ще раз.';
+    $('loginStatus').hidden = false;
+    return;
+  }
+  $('displayName').textContent = profile.displayName;
+  $('avatar').hidden = !profile.avatarUrl;
+  if (profile.avatarUrl) $('avatar').src = profile.avatarUrl;
+  $('profile').hidden = false;
+  $('loginLink').textContent = 'Увійти ще раз';
+  $('draft').hidden = false;
+  $('draftForm').hidden = !profile.canCreateDrafts;
+  $('noDraftScope').hidden = profile.canCreateDrafts;
+}
+loadProfile();
+
+function showDraftStatus(text, className = '') {
+  $('draftStatus').textContent = text;
+  $('draftStatus').className = className;
+  $('draftStatus').hidden = false;
+}
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || 'Сервер не відповів як слід. Спробуйте ще раз.');
+  return data;
+}
+
+async function waitForDraft(publishId) {
+  for (let i = 0; i < 40; i++) {
+    const { status, failReason } = await api('/api/photo-drafts/' + encodeURIComponent(publishId));
+    if (status === 'SEND_TO_USER_INBOX' || status === 'PUBLISH_COMPLETE') {
+      return showDraftStatus('Готово. Відкрийте сповіщення в застосунку TikTok, щоб завершити публікацію.', 'ok');
+    }
+    if (status === 'FAILED') throw new Error('TikTok не обробив фото: ' + failReason);
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  showDraftStatus('TikTok ще обробляє фото. Перевірте сповіщення в застосунку пізніше.');
+}
+
+$('draftForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('draftSend').disabled = true;
+  showDraftStatus('Надсилаємо…');
+  try {
+    const { publishId } = await api('/api/photo-drafts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: $('draftTitle').value.trim(),
+        description: $('draftText').value.trim(),
+        photos: $('draftPhotos').value.split('\n').map(s => s.trim()).filter(Boolean)
+      })
+    });
+    showDraftStatus('TikTok завантажує фото…');
+    await waitForDraft(publishId);
+  } catch (err) {
+    showDraftStatus(err.message, 'bad');
+  }
+  $('draftSend').disabled = false;
+});

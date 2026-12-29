@@ -10,7 +10,7 @@ p { margin:0 0 12px; }
 .muted { color:var(--muted); font-size:.92rem; }
 section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; margin-top:20px; }
 label { display:block; font-weight:600; margin-bottom:4px; }
-input { width:100%; padding:10px; margin-bottom:14px; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:6px; }
+input, textarea { width:100%; padding:10px; margin-bottom:14px; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:6px; }
 button { font:inherit; padding:9px 16px; border-radius:6px; border:1px solid var(--line); background:transparent; color:inherit; cursor:pointer; }
 button.main { background:#1f5fd0; border-color:#1f5fd0; color:#fff; font-weight:600; }
 button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); font-weight:600; }
@@ -20,3 +20,8 @@ pre.wrap { white-space:pre-wrap; overflow-wrap:anywhere; }
 .row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
 .ok { color:var(--ok); font-weight:600; }
 .bad { color:var(--bad); font-weight:600; }
+section + p { margin-top: 20px; }
+a.button { display:inline-block; padding:9px 16px; border-radius:6px; background:#1f5fd0; color:#fff; font-weight:600; text-decoration:none; }
+h2.group { margin:32px 0 0; }
+.profile { display:flex; align-items:center; gap:14px; margin-bottom:16px; font-size:1.15rem; }
+.profile img { border-radius:50%; object-fit:cover; }
